@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Şeyma &amp; Hikmet — Anı Yükle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Parisienne&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#F6EFE4;
+    --wine:#6B1F2A;
+    --wine-deep:#4A1520;
+    --gold:#B8934F;
+    --charcoal:#2B2320;
+    --blush:#E8CFC5;
+    --line: rgba(184,147,79,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ivory);
+    color:var(--charcoal);
+    font-family:'Jost', sans-serif;
+    font-weight:300;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* subtle falling petals */
+  .petal{
+    position:fixed;
+    top:-5vh;
+    width:10px;
+    height:10px;
+    background:var(--blush);
+    border-radius:0 60% 0 60%;
+    opacity:0.55;
+    pointer-events:none;
+    animation:fall linear infinite;
+    z-index:0;
+  }
+  @keyframes fall{
+    0%{transform:translateY(0) rotate(0deg);}
+    100%{transform:translateY(105vh) rotate(200deg);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .petal{display:none;}
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:560px;
+    margin:0 auto;
+    padding:56px 24px 80px;
+  }
+
+  .seal{
+    width:92px;
+    height:92px;
+    margin:0 auto 22px;
+    border:1.5px solid var(--gold);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .seal::before{
+    content:"";
+    position:absolute;
+    inset:6px;
+    border:1px solid var(--gold);
+    border-radius:50%;
+    opacity:0.5;
+  }
+  .seal span{
+    font-family:'Cormorant Garamond', serif;
+    font-size:26px;
+    color:var(--wine);
+    letter-spacing:1px;
+  }
+
+  .hero{ text-align:center; }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Parisienne', cursive;
+    font-weight:400;
+    font-size:56px;
+    line-height:1.1;
+    color:var(--wine);
+    margin:0 0 6px;
+  }
+  .date{
+    font-family:'Cormorant Garamond', serif;
+    font-size:17px;
+    letter-spacing:2px;
+    color:var(--charcoal);
+    opacity:0.75;
+    margin-bottom:26px;
+  }
+  .message{
+    font-size:16px;
+    line-height:1.7;
+    color:var(--charcoal);
+    opacity:0.9;
+    margin:0 auto 40px;
+    max-width:420px;
+  }
+
+  .divider{
+    width:60px;
+    height:1px;
+    background:var(--gold);
+    margin:0 auto 40px;
+  }
+
+  /* upload card */
+  .card{
+    background:#fffaf3;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:28px 22px;
+    box-shadow: 0 20px 40px -28px rgba(43,35,32,0.35);
+  }
+  .card h2{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:20px;
+    text-align:center;
+    margin:0 0 4px;
+    color:var(--wine-deep);
+  }
+  .card p.sub{
+    text-align:center;
+    font-size:13px;
+    opacity:0.65;
+    margin:0 0 22px;
+  }
+
+  .dropzone{
+    border:1.5px dashed var(--gold);
+    border-radius:5px;
+    padding:32px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .dropzone.drag{
+    background: rgba(184,147,79,0.08);
+    border-color: var(--wine);
+  }
+  .dropzone svg{ width:30px; height:30px; margin-bottom:10px; color:var(--gold); }
+  .dropzone .dz-title{ font-size:15px; color:var(--charcoal); margin-bottom:4px; }
+  .dropzone .dz-sub{ font-size:12px; opacity:0.6; }
+  input[type=file]{ display:none; }
+
+  .previews{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-top:16px;
+  }
+  .preview-item{
+    position:relative;
+    aspect-ratio:1;
+    border-radius:4px;
+    overflow:hidden;
+    background:#eee2ce;
+  }
+  .preview-item img, .preview-item video{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .preview-item .video-tag{
+    position:absolute; bottom:4px; left:4px;
+    font-size:9px; background:rgba(43,35,32,0.7); color:#fff;
+    padding:2px 5px; border-radius:3px; letter-spacing:0.5px;
+  }
+  .preview-item .rm{
+    position:absolute; top:3px; right:3px;
+    width:18px; height:18px; border-radius:50%;
+    background:rgba(43,35,32,0.75); color:#fff;
+    border:none; font-size:11px; line-height:18px; text-align:center;
+    cursor:pointer; padding:0;
+  }
+
+  .field{ margin-top:18px; }
+  .field label{
+    display:block; font-size:12px; letter-spacing:1px;
+    text-transform:uppercase; color:var(--gold); margin-bottom:6px;
+  }
+  .field input[type=text], .field textarea{
+    width:100%;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:4px;
+    padding:10px 12px;
+    font-family:'Jost', sans-serif;
+    font-size:14px;
+    color:var(--charcoal);
+    resize:none;
+  }
+  .field textarea{ min-height:64px; }
+  .field input:focus, .field textarea:focus{
+    outline:2px solid var(--wine);
+    outline-offset:1px;
+  }
+
+  .submit-btn{
+    width:100%;
+    margin-top:22px;
+    background:var(--wine);
+    color:#fdf6ee;
+    border:none;
+    padding:14px;
+    border-radius:4px;
+    font-family:'Cormorant Garamond', serif;
+    font-size:17px;
+    letter-spacing:1px;
+    cursor:pointer;
+    transition: background 0.2s ease;
+  }
+  .submit-btn:hover{ background:var(--wine-deep); }
+  .submit-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .submit-btn:disabled{ opacity:0.55; cursor:not-allowed; }
+
+  .status{
+    margin-top:14px;
+    font-size:13px;
+    text-align:center;
+    min-height:18px;
+  }
+  .status.error{ color:#8a2f2f; }
+  .status.ok{ color:#3f6b3a; }
+
+  .success-screen{
+    text-align:center;
+    padding:30px 10px 10px;
+  }
+  .success-screen .seal{ margin-bottom:18px; }
+  .success-screen h2{
+    font-family:'Parisienne', cursive;
+    font-size:34px;
+    color:var(--wine);
+    margin:0 0 10px;
+    font-weight:400;
+  }
+  .success-screen p{ font-size:14px; opacity:0.75; max-width:340px; margin:0 auto; }
+  .hidden{ display:none !important; }
+
+  footer{
+    text-align:center;
+    margin-top:44px;
+    font-size:12px;
+    letter-spacing:1px;
+    color:var(--gold);
+  }
+
+  @media (max-width:380px){
+    h1{ font-size:44px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="seal"><span>Ş&amp;H</span></div>
+    <div class="eyebrow">Düğün Anı Galerisi</div>
+    <h1>Şeyma &amp; Hikmet</h1>
+    <div class="date">Bu güzel günün tanığı sizsiniz</div>
+    <p class="message">
+      O günden çektiğiniz fotoğraf ve videoları bizimle paylaşır mısınız?
+      Gördüğünüz her an, bizim için çok değerli bir hatıra.
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card" id="uploadCard">
+    <h2>Anını Paylaş</h2>
+    <p class="sub">Fotoğraf veya video seç, birkaç saniyede gönder</p>
+
+    <form id="memoryForm">
+      <div class="dropzone" id="dropzone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M12 16V4M12 4l-4 4M12 4l4 4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="dz-title">Sürükle bırak ya da dokunup seç</div>
+        <div class="dz-sub">Fotoğraf ve video, birden fazla seçilebilir</div>
+        <input type="file" id="fileInput" name="attachment" accept="image/*,video/*" multiple>
+      </div>
+
+      <div class="previews" id="previews"></div>
+
+      <div class="field">
+        <label for="guestName">İsminiz (opsiyonel)</label>
+        <input type="text" id="guestName" name="Gönderen" placeholder="Adınız Soyadınız">
+      </div>
+      <div class="field">
+        <label for="note">Kısa bir not (opsiyonel)</label>
+        <textarea id="note" name="Not" placeholder="Bu anı hakkında birkaç kelime..."></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Anıyı Gönder</button>
+      <div class="status" id="status"></div>
+    </form>
+
+    <div class="success-screen hidden" id="successScreen">
+      <div class="seal"><span>Ş&amp;H</span></div>
+      <h2>Teşekkür Ederiz</h2>
+      <p>Anınız gönderildi. Bu günü unutulmaz kılan paylaşımınız için minnettarız.</p>
+    </div>
+  </div>
+
+  <footer>Sevgiyle</footer>
+</div>
+
+<script>
+  // ---- ayarlanabilir alan: gönderilen anıların ulaşacağı e-posta ----
+  const RECEIVER_EMAIL = "ornek@email.com"; // <-- BURAYI kendi e-postanızla değiştirin
+
+  // düşen taç yaprakları
+  const petalCount = 10;
+  for(let i=0;i<petalCount;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.animationDuration = (10 + Math.random()*8) + 's';
+    p.style.animationDelay = (Math.random()*10) + 's';
+    p.style.opacity = 0.3 + Math.random()*0.4;
+    document.body.appendChild(p);
+  }
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const previews = document.getElementById('previews');
+  const form = document.getElementById('memoryForm');
+  const statusEl = document.getElementById('status');
+  const submitBtn = document.getElementById('submitBtn');
+  const successScreen = document.getElementById('successScreen');
+  const uploadCard = document.getElementById('uploadCard');
+
+  let selectedFiles = [];
+
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  ['dragenter','dragover'].forEach(evt=>{
+    dropzone.addEventListener(evt, e=>{
+      e.preventDefault();
+      dropzone.classList.add('drag');
+    });
+  });
+  ['dragleave','drop'].forEach(evt=>{
+    dropzone.addEventListener(evt, e=>{
+      e.preventDefault();
+      dropzone.classList.remove('drag');
+    });
+  });
+  dropzone.addEventListener('drop', e=>{
+    const files = Array.from(e.dataTransfer.files);
+    addFiles(files);
+  });
+
+  fileInput.addEventListener('change', ()=>{
+    addFiles(Array.from(fileInput.files));
+  });
+
+  function addFiles(files){
+    selectedFiles = selectedFiles.concat(files);
+    renderPreviews();
+  }
+
+  function renderPreviews(){
+    previews.innerHTML = '';
+    selectedFiles.forEach((file, idx)=>{
+      const item = document.createElement('div');
+      item.className = 'preview-item';
+
+      if(file.type.startsWith('video/')){
+        const video = document.createElement('video');
+        video.src = URL.createObjectURL(file);
+        video.muted = true;
+        item.appendChild(video);
+        const tag = document.createElement('span');
+        tag.className = 'video-tag';
+        tag.textContent = 'VİDEO';
+        item.appendChild(tag);
+      } else {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        item.appendChild(img);
+      }
+
+      const rm = document.createElement('button');
+      rm.className = 'rm';
+      rm.type = 'button';
+      rm.textContent = '×';
+      rm.setAttribute('aria-label','Kaldır');
+      rm.addEventListener('click', ()=>{
+        selectedFiles.splice(idx,1);
+        renderPreviews();
+      });
+      item.appendChild(rm);
+
+      previews.appendChild(item);
+    });
+  }
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    statusEl.textContent = '';
+    statusEl.className = 'status';
+
+    if(selectedFiles.length === 0){
+      statusEl.textContent = 'Lütfen en az bir fotoğraf ya da video seçin.';
+      statusEl.classList.add('error');
+      return;
+    }
+
+    if(RECEIVER_EMAIL === "ornek@email.com"){
+      statusEl.textContent = 'Site sahibi henüz alıcı e-postasını ayarlamadı.';
+      statusEl.classList.add('error');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Gönderiliyor...';
+
+    const fd = new FormData();
+    fd.append('Gönderen', document.getElementById('guestName').value || 'İsimsiz Misafir');
+    fd.append('Not', document.getElementById('note').value || '-');
+    fd.append('_subject', 'Yeni düğün anısı — Şeyma & Hikmet');
+    fd.append('_template', 'table');
+    fd.append('_captcha', 'false');
+    selectedFiles.forEach(file=>{
+      fd.append('attachment', file);
+    });
+
+    try{
+      const res = await fetch(`https://formsubmit.co/ajax/${RECEIVER_EMAIL}`, {
+        method: 'POST',
+        body: fd,
+        headers: { 'Accept': 'application/json' }
+      });
+      if(!res.ok) throw new Error('network');
+
+      uploadCard.querySelector('form').classList.add('hidden');
+      successScreen.classList.remove('hidden');
+    } catch(err){
+      statusEl.textContent = 'Gönderim başarısız oldu, lütfen tekrar deneyin.';
+      statusEl.classList.add('error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Anıyı Gönder';
+    }
+  });
+</script>
+
+</body>
+</html>
